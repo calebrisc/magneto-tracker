@@ -1,0 +1,80 @@
+:root{--bg:#fbfaf7;--ink:#1c1b18;--mut:#6b6960;--rule:#e4e1d8;--teal:#0f8f8a;--amber:#c77d10;--card:#fff;--red:#c2402f;--good:#1f8a4c}
+@media(prefers-color-scheme:dark){:root{--bg:#131311;--ink:#ece9e0;--mut:#9a978c;--rule:#2a2925;--teal:#2fc2bb;--amber:#e6a03a;--card:#1c1b18;--red:#e0604e;--good:#4cc27a}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Charter,Georgia,serif;display:flex;flex-direction:column}
+h1{font:600 32px/1.15 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+h2{font:600 20px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;margin:0}
+.lead{color:var(--mut);margin:0 0 28px}
+header{display:flex;align-items:center;gap:24px;padding:14px 28px;border-bottom:1px solid var(--rule)}
+.brand{font:700 18px "Helvetica Neue",Helvetica,Arial,sans-serif}.brand span{color:var(--teal)}
+nav{display:flex;gap:4px}nav button{font:600 15px "Helvetica Neue",Helvetica,Arial,sans-serif;background:none;border:0;color:var(--mut);padding:8px 14px;border-radius:8px;cursor:pointer}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ver{margin-left:auto;font:12px ui-monospace,Menlo,monospace;color:var(--mut)}
+main{flex:1;overflow:auto}
+.tab{display:none;max-width:760px;margin:0 auto;padding:40px 24px}.tab.on{display:block}
+.hidden{display:none!important}
+.btn{font:600 16px "Helvetica Neue",Helvetica,Arial,sans-serif;background:var(--teal);color:#fff;border:0;padding:12px 22px;border-radius:10px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}.btn:disabled{opacity:.5;cursor:default}
+.btn.small{padding:7px 14px;font-size:14px}.btn.big{padding:16px 36px;font-size:20px}
+.btn.ghost{background:transparent;color:var(--teal);border:1px solid var(--rule)}
+/* setup */
+.step{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px 22px;margin:14px 0}
+.step p{margin:8px 0 14px;color:var(--mut)}
+.step-head{display:flex;align-items:center;gap:12px}
+.check{width:24px;height:24px;border-radius:50%;border:2px solid var(--rule);flex:none;position:relative}
+.step.done .check{background:var(--good);border-color:var(--good)}
+.step.done .check::after{content:"✓";color:#fff;position:absolute;inset:0;text-align:center;line-height:22px;font:700 14px sans-serif}
+.row{display:flex;gap:12px;margin-top:12px}
+.pick{display:flex;align-items:center;gap:10px;border:1px solid var(--rule);border-radius:10px;padding:12px 18px;cursor:pointer;font:600 16px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.pick input{width:18px;height:18px;accent-color:var(--teal)}
+.result{margin-top:12px;font-size:15px}.result .ok{color:var(--good)}.result .err{color:var(--red)}.result .warn{color:var(--amber)}
+.result ul{margin:6px 0 0;padding-left:20px}
+.done{text-align:center;padding:36px 0}
+/* session */
+.session-top{text-align:center;padding:20px 0 10px}
+.game-pick{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin-bottom:28px}
+.game-pick button{font:600 15px "Helvetica Neue",Helvetica,Arial,sans-serif;background:none;border:0;padding:8px 18px;color:var(--mut);cursor:pointer}
+.game-pick button.on{background:var(--teal);color:#fff}
+.start{display:block;margin:0 auto;width:200px;height:200px;border-radius:50%;border:0;background:var(--teal);color:#fff;font:700 36px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer;box-shadow:0 10px 40px rgba(15,143,138,.35);transition:transform .1s}
+.start:hover{transform:scale(1.03)}.start:active{transform:scale(.98)}
+.start.stop{background:var(--red);box-shadow:0 10px 40px rgba(194,64,47,.3)}
+.start.busy{background:var(--mut);box-shadow:none}
+.status{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:26px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--rule)}
+.dot.armed{background:var(--amber);animation:pulse 1.6s infinite}.dot.in_match{background:var(--good);animation:pulse 1s infinite}.dot.processing{background:var(--teal)}.dot.error{background:var(--red)}
+@keyframes pulse{50%{opacity:.35}}
+.status-line{font:600 20px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.hint{color:var(--mut);font-size:15px;margin-top:8px}
+.stats{display:flex;justify-content:center;gap:40px;margin:26px 0}
+.stat{text-align:center}.stat b{display:block;font:700 30px ui-monospace,Menlo,monospace;color:var(--teal)}.stat span{font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+.cards{display:grid;gap:10px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;cursor:pointer}
+.card:hover{border-color:var(--teal)}
+.card .map{font:600 17px "Helvetica Neue",Helvetica,Arial,sans-serif}.card .when{color:var(--mut);font-size:14px}
+.card .spacer{flex:1}.card .num{font:600 16px ui-monospace,Menlo,monospace;color:var(--teal)}
+.chip{font:600 12px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:3px 9px;border-radius:99px;border:1px solid var(--rule);color:var(--mut)}
+.chip.carried{color:var(--good);border-color:var(--good)}.chip.no-show{color:var(--red);border-color:var(--red)}.chip.did-your-job-lost{color:var(--amber);border-color:var(--amber)}
+.chip.game{text-transform:uppercase;letter-spacing:.08em}
+.chip.new{background:var(--teal);color:#fff;border-color:var(--teal)}
+.log{margin-top:30px;color:var(--mut);font-size:14px}.log pre{font:12px ui-monospace,Menlo,monospace;max-height:220px;overflow:auto;background:var(--card);padding:10px;border-radius:8px}
+/* matches */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chips button{font:600 13px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:5px 12px;border-radius:99px;border:1px solid var(--rule);background:none;color:var(--mut);cursor:pointer}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{color:var(--mut);text-align:center;padding:40px 0}
+#tab-matches:has(#match-view:not(.hidden)){max-width:none;padding:0;height:100%}
+#match-view{display:flex;flex-direction:column;height:calc(100vh - 57px)}
+.viewbar{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--rule);font:600 15px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.viewbar .spacer{flex:1}
+#frame{flex:1;border:0;width:100%;background:#fff}
+/* review */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:18px 0 28px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:14px}
+.kpi b{display:block;font:700 28px ui-monospace,Menlo,monospace;color:var(--teal)}.kpi span{font-size:13px;color:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font:600 11px "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;color:var(--mut);padding:6px 8px 6px 0;border-bottom:1px solid var(--ink)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+/* banner */
+.banner{display:flex;align-items:center;justify-content:center;gap:16px;background:var(--amber);color:#1c1b18;padding:10px;font:600 15px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.banner .btn{background:#1c1b18;color:#fff}

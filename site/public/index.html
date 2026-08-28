@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magneto Tracker</title>
+<style>
+:root{--bg:#fbfaf7;--ink:#1c1b18;--mut:#6b6960;--rule:#e4e1d8;--teal:#0f8f8a;--amber:#c77d10;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#131311;--ink:#ece9e0;--mut:#9a978c;--rule:#2a2925;--teal:#2fc2bb;--amber:#e6a03a;--card:#1c1b18}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Charter,Georgia,serif}
+.wrap{max-width:620px;margin:0 auto;padding:64px 24px}
+h1{font:600 40px/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h2{font:600 15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);margin:40px 0 12px}
+.sub{color:var(--mut);margin:0 0 36px}
+.btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font:600 20px "Helvetica Neue",Helvetica,Arial,sans-serif;padding:18px 34px;border-radius:12px;box-shadow:0 6px 20px rgba(15,143,138,.3)}
+.btn:hover{filter:brightness(1.08)}.btn.off{background:var(--mut);box-shadow:none;pointer-events:none}
+.ver{font:14px ui-monospace,Menlo,monospace;color:var(--mut);margin-top:14px}
+ol{padding-left:22px}li{margin:10px 0}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin:12px 0}
+.k{font:600 14px "Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--amber)}
+small{color:var(--mut)}
+</style></head><body><div class="wrap">
+<h1>Magneto Tracker</h1>
+<p class="sub">Aim analytics for Valorant &amp; CS2. Runs on your PC, nothing leaves it.</p>
+<a class="btn off" id="dl" href="/download">Checking latest build…</a>
+<div class="ver" id="ver"></div>
+
+<h2>Install</h2>
+<ol>
+<li>Click the button. Save <b>magneto-tracker.exe</b> anywhere (Desktop is fine).</li>
+<li>Double-click it. Windows may say <i>“Windows protected your PC”</i> — click <b>More info → Run anyway</b>. <small>(It's unsigned; that's the only reason.)</small></li>
+<li>Your browser opens the dashboard. Follow the checklist, then hit <b>Start</b> and play.</li>
+</ol>
+
+<h2>What it does</h2>
+<div class="card"><span class="k">Automatic</span><br>Detects when a match starts and stops. You just play.</div>
+<div class="card"><span class="k">Private</span><br>No overlay, no injection, no game memory. Vanguard/VAC-clean by construction. Reports are files on your own PC.</div>
+<div class="card"><span class="k">Reports</span><br>After every match: shot timing, flick quality, counter-strafe habits, death taxonomy, and a verdict for the game.</div>
+
+<h2>Updating</h2>
+<p>Come back here and download again. Replace the old exe. Your reports stay.</p>
+</div>
+<script>
+fetch('/api/latest').then(r=>r.json()).then(i=>{
+  const b=document.getElementById('dl'),v=document.getElementById('ver');
+  if(i&&i.url){b.textContent='Download for Windows';b.classList.remove('off');
+    v.textContent=`${i.version} · ${(i.size/1048576).toFixed(1)} MB · ${new Date(i.published).toLocaleDateString()}`;}
+  else{b.textContent='No build published yet';v.textContent='Check back soon.';}
+}).catch(()=>{document.getElementById('dl').textContent='Download for Windows';document.getElementById('dl').classList.remove('off');});
+</script></body></html>

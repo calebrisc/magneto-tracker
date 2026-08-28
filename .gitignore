@@ -3,3 +3,12 @@ reports/
 __pycache__/
 bin/
 *.pyc
+.venv/
+__pycache__/
+sessions/
+reports/
+dist/
+build/
+node_modules/
+settings.json
+site/.wrangler/

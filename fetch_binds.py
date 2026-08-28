@@ -7,8 +7,8 @@ kinds the input tap records. Run once per player/machine (and after rebinding).
 """
 import base64, json, os, ssl, subprocess, sys, zlib, urllib.request
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(BASE, "sessions", "binds.json")
+from paths import BASE, SESS
+OUT = os.path.join(SESS, "binds.json")
 
 # Riot key name -> capture kind the tap writes
 KEY_TO_KIND = {"C": "c", "Q": "q", "E": "e", "X": "x",
@@ -30,7 +30,7 @@ def main():
     req.add_header("Authorization", "Basic " +
                    base64.b64encode(f"riot:{lock[3]}".encode()).decode())
     ent = json.loads(urllib.request.urlopen(req, timeout=5, context=ctx).read())
-    tmp = os.path.join(BASE, "sessions", "_prefs.tmp")
+    tmp = os.path.join(SESS, "_prefs.tmp")
     r = subprocess.run(
         ["curl.exe", "-s", "-o", tmp, "-w", "%{http_code}",
          "https://usw2.pp.sgp.pvp.net/playerPref/v3/getPreference/Ares.PlayerSettings",

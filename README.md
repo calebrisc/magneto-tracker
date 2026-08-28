@@ -26,7 +26,18 @@ project to use it.
 - **Duo analysis** — when two players both track, partner trade rates per
   shared match
 
-## Valorant quickstart (Windows)
+## Easiest: the desktop app (Windows)
+
+Download **magneto-tracker.exe** from
+**https://magneto-tracker.cale-briscoe.workers.dev** and run it. A dashboard
+opens in your browser: pick your game, click through the setup checklist, hit
+Start, play. Reports show up in the Matches tab. Updates are offered in-app.
+
+From source: `pip install -r requirements.txt && python magneto_ui.py`
+(`--fake` drives the UI with a simulated session on any OS).
+Releases are built by GitHub Actions on tag push (`git tag v0.1.1 && git push --tags`).
+
+## Valorant quickstart (Windows, scripts only)
 
 1. Install Python 3.12: `winget install Python.Python.3.12`
 2. Sign into VALORANT (Riot client running), then one-time:

@@ -12,8 +12,8 @@ kills vs before deaths?
 import html, json, os, sys
 from round_watch import input_stats
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-REPORTS = os.path.join(BASE_DIR, "reports")
+from paths import BASE as BASE_DIR, SESS, REPORTS
+import report_index
 
 base = sys.argv[1]
 base = base[:-len(".cap.csv")] if base.endswith(".cap.csv") else base
@@ -89,7 +89,7 @@ def agg(windows):
 # activate instantly on the equip key with no confirm click.
 def util_conversion():
     try:
-        binds = json.load(open(os.path.join(BASE_DIR, "sessions", "binds.json")))
+        binds = json.load(open(os.path.join(SESS, "binds.json")))
     except Exception:
         binds = {"equips": {"c": "ability", "q": "ability", "e": "ability",
                             "x": "ult"}, "cancels": [], "confirm_window_s": 4}
@@ -207,3 +207,7 @@ table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:3px 9px}}
 <th>plant</th><th></th></tr>{rows}</table>"""
 open(out, "w", encoding="utf-8").write(doc)
 print(f"REPORT:{out}", file=sys.stderr)
+report_index.append(out, game="valorant", map=summary.get("map"), kind="coach",
+                    stamp=name.split("_val_")[0], kda=summary.get("kda"),
+                    first_bloods=summary.get("first_bloods"),
+                    first_deaths=summary.get("first_deaths"))

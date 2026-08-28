@@ -22,9 +22,8 @@ import base64, html, json, os, ssl, sys, time, urllib.request
 import win_input_tap
 from round_watch import input_stats
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-SESS = os.path.join(BASE, "sessions"); os.makedirs(SESS, exist_ok=True)
-REPORTS = os.path.join(BASE, "reports"); os.makedirs(REPORTS, exist_ok=True)
+from paths import BASE, SESS, REPORTS, child_argv, popen_kwargs
+import report_index
 try:
     RUN_HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
 except ValueError:
@@ -161,6 +160,8 @@ the habit to unlearn is counter-strafing: it's neutral at best, and shots
 with the opposite key still held are fired while self-inflicted-inaccurate.
 Timing buckets kept CS-identical for cross-game comparison.</p>"""
     open(out, "w", encoding="utf-8").write(doc)
+    report_index.append(out, game="valorant", map=map_, kind="input",
+                        mode=mode, score=list(score), stamp=stamp)
     return out
 
 
@@ -183,10 +184,9 @@ def capture_stop_and_report():
         try:
             import subprocess
             base = state["cap_path"][:-len(".cap.csv")]
-            subprocess.Popen([sys.executable,
-                              os.path.join(BASE, "postmatch.py"), base],
+            subprocess.Popen(child_argv("postmatch", base),
                              stdout=subprocess.DEVNULL,
-                             stderr=subprocess.DEVNULL)
+                             stderr=subprocess.DEVNULL, **popen_kwargs())
         except Exception as e:
             print(f"POSTMATCH_SPAWN_FAILED:{e}", flush=True)
     state["last_priv"] = None
@@ -250,6 +250,7 @@ def main():
                           priv.get("partyOwnerMatchScoreEnemyTeam") or 0)
                     if sum(sc) > sum(state.get("score") or (0, 0)):
                         state["score"] = sc
+                        print(f"STATUS:score:{sc[0]}-{sc[1]}", flush=True)
                     state["val_file"].write(json.dumps(
                         {"t_recv": time.time(), "private": priv}) + "\n")
                 if loop is not None and loop != "INGAME":

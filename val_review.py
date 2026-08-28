@@ -14,8 +14,8 @@ Usage: val_review.py <puuid>   (prints JSON: per-match rows + aggregates)
 """
 import glob, json, os, sys, urllib.request
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-MDIR = sys.argv[2] if len(sys.argv) > 2 else os.path.join(BASE, "sessions",
+from paths import BASE, SESS
+MDIR = sys.argv[2] if len(sys.argv) > 2 else os.path.join(SESS,
                                                           "valmatches")
 ME = sys.argv[1]
 TRADE_S = 5.0

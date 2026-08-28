@@ -1,0 +1,30 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt pyinstaller
+      - name: Stamp version from tag
+        shell: bash
+        run: sed -i "s/^VERSION = .*/VERSION = \"${GITHUB_REF_NAME#v}\"/" ui/__init__.py
+      - run: pyinstaller magneto-tracker.spec
+      - name: Smoke test (exe starts, serves /api/meta)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\magneto-tracker.exe -ArgumentList "--no-browser","--no-tray" -PassThru
+          Start-Sleep 12
+          $r = Invoke-RestMethod http://127.0.0.1:7460/api/meta
+          Stop-Process -Id $p.Id -Force
+          if (-not $r.frozen) { throw "not frozen?" }
+          $r | ConvertTo-Json
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/magneto-tracker.exe
+          generate_release_notes: true

@@ -19,9 +19,8 @@ else:
     import Quartz
 import report_gen
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-SESS = os.path.join(BASE, "sessions"); os.makedirs(SESS, exist_ok=True)
-REPORTS = os.path.join(BASE, "reports"); os.makedirs(REPORTS, exist_ok=True)
+from paths import BASE, SESS, REPORTS
+import report_index
 RUN_HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
 
 state = {
@@ -168,6 +167,8 @@ def capture_stop_and_report():
         anchor = float(open(state["anchor_path"]).read().strip())
         out = os.path.join(REPORTS, f"{state['stamp']}_{state['map']}.html")
         report_gen.generate(state["gsi_path"], state["cap_path"], anchor, out)
+        report_index.append(out, game="cs2", map=state["map"], kind="input",
+                            mode=state["mode"], stamp=state["stamp"])
         print(f"REPORT:{out}", flush=True)
     except Exception as e:
         print(f"REPORT_FAILED:{e}", flush=True)
@@ -197,6 +198,10 @@ def handle_gsi(g):
     if state["gsi_file"] is not None:
         state["gsi_file"].write(json.dumps({"t_recv": time.time(), "gsi": g}) + "\n")
     if mphase == "live": state["live_seen"] = True
+    rnd = (g.get("map") or {}).get("round")
+    if rnd is not None and rnd != state.get("round"):
+        state["round"] = rnd
+        print(f"STATUS:round:{rnd + 1}", flush=True)
     # match end: gameover phase, or we leave the map after having seen live play
     ended = (mphase == "gameover") or (not in_map and state["live_seen"] and state["cap_file"] is not None)
     if ended and state["cap_file"] is not None:

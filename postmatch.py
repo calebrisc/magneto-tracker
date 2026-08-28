@@ -9,7 +9,7 @@ Retries while Riot's history indexer lags behind the match end.
 """
 import base64, json, os, ssl, subprocess, sys, time, urllib.request
 
-BASE = os.path.dirname(os.path.abspath(__file__))
+from paths import BASE, child_argv, popen_kwargs
 PLAT = base64.b64encode(json.dumps({
     "platformType": "PC", "platformOS": "Windows",
     "platformOSVersion": "10.0.19042.1.256.64bit",
@@ -86,8 +86,8 @@ def main(base):
         print("POSTMATCH: details fetch failed")
         return
     print(f"POSTMATCH: details saved for {mid}")
-    r = subprocess.run([sys.executable, os.path.join(BASE, "val_enrich.py"),
-                        base, puuid], capture_output=True, text=True, cwd=BASE)
+    r = subprocess.run(child_argv("val_enrich", base, puuid),
+                       capture_output=True, text=True, cwd=BASE, **popen_kwargs())
     print(r.stderr.strip() or "POSTMATCH: enrich done")
 
 

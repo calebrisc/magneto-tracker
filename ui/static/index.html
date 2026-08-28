@@ -1,0 +1,112 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Magneto Tracker</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div id="update" class="banner hidden">
+  <span id="update-text">A new version is available.</span>
+  <button id="update-btn" class="btn small">Update now</button>
+</div>
+
+<header>
+  <div class="brand">Magneto <span>Tracker</span></div>
+  <nav>
+    <button data-tab="setup">Setup</button>
+    <button data-tab="session" class="on">Play</button>
+    <button data-tab="matches">Matches</button>
+    <button data-tab="review">Review</button>
+  </nav>
+  <div class="ver" id="meta"></div>
+</header>
+
+<main>
+<!-- ===== SETUP ===== -->
+<section id="tab-setup" class="tab">
+  <h1>Let's get you set up</h1>
+  <p class="lead">Three quick things. You only do this once.</p>
+
+  <div class="step" id="step-games">
+    <div class="step-head"><span class="check"></span><h2>Which game do you play?</h2></div>
+    <div class="row">
+      <label class="pick"><input type="checkbox" value="valorant"> Valorant</label>
+      <label class="pick"><input type="checkbox" value="cs2"> Counter-Strike 2</label>
+    </div>
+  </div>
+
+  <div class="step hidden" id="step-binds">
+    <div class="step-head"><span class="check"></span><h2>Read your Valorant settings</h2></div>
+    <p>We read your keybinds and sensitivity from your own Riot account so casts and flicks are measured right.
+       <b>Open VALORANT to the lobby first</b>, then press the button.</p>
+    <button class="btn" id="btn-binds">Read my settings</button>
+    <div class="result" id="binds-result"></div>
+  </div>
+
+  <div class="step hidden" id="step-gsi">
+    <div class="step-head"><span class="check"></span><h2>Let CS2 talk to the tracker</h2></div>
+    <p>CS2 needs one small config file so it can tell us when rounds start and end. We'll find your Steam folder and put it there.</p>
+    <button class="btn" id="btn-gsi">Install it for me</button>
+    <div class="result" id="gsi-result"></div>
+  </div>
+
+  <div class="step hidden" id="step-pointer">
+    <div class="step-head"><span class="check"></span><h2>Turn off mouse acceleration</h2></div>
+    <p>Windows' "Enhance pointer precision" makes your aim inconsistent. This flips it off — same as the checkbox in Mouse Settings.</p>
+    <button class="btn" id="btn-pointer">Turn it off</button>
+    <div class="result" id="pointer-result"></div>
+  </div>
+
+  <div class="done hidden" id="setup-done">
+    <h2>You're all set 🎯</h2>
+    <button class="btn big" data-tab="session">Go play</button>
+  </div>
+</section>
+
+<!-- ===== SESSION ===== -->
+<section id="tab-session" class="tab on">
+  <div class="session-top">
+    <div class="game-pick" id="game-pick"></div>
+    <button class="start" id="start">Start</button>
+    <div class="status">
+      <div class="dot" id="dot"></div>
+      <div class="status-line" id="status-line">Not running</div>
+    </div>
+    <div class="hint" id="hint">Press Start, then go play. Matches are detected on their own — you can close this tab.</div>
+  </div>
+  <div class="stats hidden" id="session-stats">
+    <div class="stat"><b id="st-elapsed">0:00</b><span>elapsed</span></div>
+    <div class="stat"><b id="st-matches">0</b><span>matches</span></div>
+    <div class="stat"><b id="st-round">–</b><span>round</span></div>
+  </div>
+  <div id="session-reports" class="cards"></div>
+  <details class="log"><summary>Details</summary><pre id="log"></pre></details>
+</section>
+
+<!-- ===== MATCHES ===== -->
+<section id="tab-matches" class="tab">
+  <div id="match-list">
+    <h1>Your matches</h1>
+    <div class="chips" id="chips"></div>
+    <div id="matches"></div>
+    <p class="empty hidden" id="matches-empty">No reports yet. Start a session and play a match — it'll show up here.</p>
+  </div>
+  <div id="match-view" class="hidden">
+    <div class="viewbar">
+      <button class="btn small ghost" id="back">← All matches</button>
+      <span id="view-title"></span>
+      <span class="spacer"></span>
+      <button class="btn small ghost hidden" id="view-input">Aim report</button>
+      <button class="btn small ghost hidden" id="view-coach">Round context</button>
+    </div>
+    <iframe id="frame" title="report"></iframe>
+  </div>
+</section>
+
+<!-- ===== REVIEW ===== -->
+<section id="tab-review" class="tab">
+  <h1>Across your matches</h1>
+  <p class="lead">Valorant ranked, from your own match history.</p>
+  <div id="review"></div>
+</section>
+</main>
+<script src="app.js"></script>
+</body></html>
