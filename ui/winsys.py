@@ -102,3 +102,30 @@ def riot_running():
     lock = os.path.join(os.environ.get("LOCALAPPDATA", ""), "Riot Games", "Riot Client",
                         "Config", "lockfile")
     return os.path.exists(lock)
+
+
+def shortcut_paths():
+    home = os.path.expanduser("~")
+    return {"desktop": os.path.join(home, "Desktop", "Magneto Tracker.lnk"),
+            "startmenu": os.path.join(os.environ.get("APPDATA", home), "Microsoft", "Windows",
+                                      "Start Menu", "Programs", "Magneto Tracker.lnk")}
+
+
+def shortcuts_state():
+    if not IS_WIN:
+        return {"available": False, "installed": False}
+    p = shortcut_paths()
+    return {"available": True, "installed": all(os.path.exists(x) for x in p.values())}
+
+
+def install_shortcuts(target):
+    """Desktop + Start Menu .lnk pointing at the exe (via PowerShell/WScript)."""
+    import subprocess
+    p = shortcut_paths()
+    ps = "$w = New-Object -ComObject WScript.Shell\n"
+    for lnk in p.values():
+        ps += (f'$s = $w.CreateShortcut("{lnk}"); $s.TargetPath = "{target}"; '
+               f'$s.WorkingDirectory = "{os.path.dirname(target)}"; $s.Description = "Magneto Tracker"; $s.Save()\n')
+    subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps], check=True,
+                   capture_output=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+    return shortcuts_state()

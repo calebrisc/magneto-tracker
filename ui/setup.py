@@ -34,12 +34,15 @@ def state():
     b = binds_state()
     pp = winsys.pointer_precision()
     gsi = winsys.gsi_state()
+    sc = winsys.shortcuts_state()
     items = {"games": {"done": bool(games), "value": games},
              "binds": {"done": b["fetched"], "needed": "valorant" in games, **b,
                        "riot_running": winsys.riot_running()},
              "gsi": {"done": gsi["installed"], "needed": "cs2" in games, **gsi},
              "pointer": {"done": pp is False, "on": pp, "available": pp is not None,
-                         "needed": pp is not None}}
+                         "needed": pp is not None},
+             "shortcut": {**winsys.shortcuts_state(), "needed": paths.FROZEN and os.name == "nt"}}
+    items["shortcut"]["done"] = items["shortcut"]["installed"]
     complete = all(v["done"] for v in items.values() if v.get("needed"))
     return {"complete": complete, "items": items, "settings": s, "os": os.name,
             "data_dir": paths.DATA}

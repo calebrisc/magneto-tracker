@@ -22,7 +22,9 @@ async function loadSetup() {
   $$('#step-games input').forEach(i => i.checked = it.games.value.includes(i.value));
   $('#step-games').classList.toggle('done', it.games.done);
   const showIf = (id, cond) => $(id).classList.toggle('hidden', !cond);
-  showIf('#step-binds', it.binds.needed); showIf('#step-gsi', it.gsi.needed); showIf('#step-pointer', it.pointer.needed);
+  showIf('#step-binds', it.binds.needed); showIf('#step-gsi', it.gsi.needed); showIf('#step-pointer', it.pointer.needed); showIf('#step-shortcut', it.shortcut?.needed);
+  $('#step-shortcut').classList.toggle('done', !!it.shortcut?.done);
+  if (it.shortcut?.done) $('#shortcut-result').innerHTML = `<span class=ok>Added.</span>`;
   $('#step-binds').classList.toggle('done', it.binds.done);
   $('#step-gsi').classList.toggle('done', it.gsi.done);
   $('#step-pointer').classList.toggle('done', it.pointer.done);
@@ -52,6 +54,7 @@ async function action(btn, path, resultEl, onOk, busyText) {
 }
 $('#btn-binds').onclick = () => action($('#btn-binds'), '/setup/fetch-binds', '#binds-result', renderBinds, 'Reading from Riot…');
 $('#btn-gsi').onclick = () => action($('#btn-gsi'), '/setup/install-gsi', '#gsi-result', r => $('#gsi-result').innerHTML = `<span class=ok>Installed.</span> <small>${esc(r.path)}</small>`);
+$('#btn-shortcut').onclick = () => action($('#btn-shortcut'), '/setup/install-shortcuts', '#shortcut-result', () => $('#shortcut-result').innerHTML = `<span class=ok>Added.</span> Look for <b>Magneto Tracker</b> on your Desktop.`);
 $('#btn-pointer').onclick = () => action($('#btn-pointer'), '/setup/fix-pointer-precision', '#pointer-result', () => $('#pointer-result').innerHTML = `<span class=ok>Off.</span> If your mouse doesn't feel different, sign out and back in to Windows once.`);
 
 // ---------- session ----------

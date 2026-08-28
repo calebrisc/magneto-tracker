@@ -20,7 +20,8 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\magneto-tracker.exe -ArgumentList "--no-browser","--no-tray" -PassThru
           Start-Sleep 12
-          $r = Invoke-RestMethod http://127.0.0.1:7460/api/meta
+          try { $r = Invoke-RestMethod http://127.0.0.1:7460/api/meta }
+          catch { Get-Content "$env:LOCALAPPDATA\MagnetoTracker\magneto.log" -ErrorAction SilentlyContinue; throw }
           Stop-Process -Id $p.Id -Force
           if (-not $r.frozen) { throw "not frozen?" }
           $r | ConvertTo-Json

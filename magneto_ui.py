@@ -21,11 +21,19 @@ def _dispatch_run():
     runpy.run_module(script, run_name="__main__", alter_sys=True)
 
 
+import paths
+
+if paths.FROZEN or sys.stdout is None or sys.stderr is None:
+    # console-less exe: nowhere for prints/tracebacks to go → log file
+    _log = open(os.path.join(paths.DATA, "magneto.log"), "a", buffering=1, encoding="utf-8")
+    if sys.stdout is None or paths.FROZEN and "--run" not in sys.argv:
+        sys.stdout = _log
+    if sys.stderr is None or paths.FROZEN:
+        sys.stderr = _log
+
 if "--run" in sys.argv:
     _dispatch_run()
     sys.exit(0)
-
-import paths
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -119,6 +127,15 @@ def api_fix_pp():
     from ui import winsys
     try:
         return {"ok": winsys.fix_pointer_precision()}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
+@app.post("/api/setup/install-shortcuts")
+def api_install_shortcuts():
+    from ui import winsys
+    try:
+        return {"ok": True, **winsys.install_shortcuts(sys.executable)}
     except Exception as e:
         return {"ok": False, "error": str(e)}
 
@@ -220,7 +237,7 @@ def main():
         threading.Timer(0.8, lambda: webbrowser.open(URL)).start()
     threading.Thread(target=updater.check, daemon=True).start()
     server = threading.Thread(target=lambda: uvicorn.run(app, host="127.0.0.1", port=PORT,
-                                                         log_level="warning"), daemon=True)
+                                                         log_config=None, log_level="warning"), daemon=True)
     server.start()
     icon = None if "--no-tray" in sys.argv else _tray()
     if icon:
@@ -230,4 +247,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback; traceback.print_exc()
+        raise
