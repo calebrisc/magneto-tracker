@@ -1,0 +1,5 @@
+﻿sessions/
+reports/
+__pycache__/
+bin/
+*.pyc
