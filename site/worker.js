@@ -17,7 +17,7 @@ async function latest(env) {
     size: asset ? asset.size : null,
     notes: rel.body || "",
   };
-  await cache.put(key, new Response(JSON.stringify(info), {
+  if (info.url) await cache.put(key, new Response(JSON.stringify(info), {
     headers: { "content-type": "application/json", "cache-control": "max-age=300" },
   }));
   return info;
