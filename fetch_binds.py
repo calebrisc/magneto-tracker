@@ -7,7 +7,7 @@ kinds the input tap records. Run once per player/machine (and after rebinding).
 """
 import base64, json, os, ssl, subprocess, sys, zlib, urllib.request
 
-from paths import BASE, SESS
+from paths import BASE, SESS, popen_kwargs
 OUT = os.path.join(SESS, "binds.json")
 
 # Riot key name -> capture kind the tap writes
@@ -37,7 +37,7 @@ def main():
          "-H", f"Authorization: Bearer {ent['accessToken']}",
          "-H", f"X-Riot-Entitlements-JWT: {ent['token']}",
          "-H", "User-Agent: ShooterGame/18 Windows/10.0.19043.1.256.64bit"],
-        capture_output=True, text=True, timeout=30)
+        capture_output=True, text=True, timeout=30, **popen_kwargs())
     if r.stdout.strip() != "200":
         print(f"prefs fetch failed ({r.stdout.strip()}); writing default binds")
         prefs = {}

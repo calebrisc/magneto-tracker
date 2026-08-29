@@ -48,7 +48,7 @@ def pd_get(path, out, access, jwt, ver):
          "-H", f"X-Riot-ClientPlatform: {PLAT}",
          "-H", f"X-Riot-ClientVersion: {ver}",
          "-H", f"User-Agent: {UA}"],
-        capture_output=True, text=True, timeout=30)
+        capture_output=True, text=True, timeout=30, **popen_kwargs())
     return r.stdout.strip() == "200"
 
 
