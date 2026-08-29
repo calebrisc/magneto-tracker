@@ -35,6 +35,28 @@ export default {
       const info = await latest(env);
       return Response.json(info || { version: null, url: null });
     }
+    if (pathname === "/upload" && req.method === "PUT") {
+      // Match-data sharing, opt-in in the app's Setup screen. One file per request,
+      // stored as <player>/<file> in R2. Shared app key keeps randoms out.
+      if (!env.UPLOAD_KEY || req.headers.get("x-magneto-key") !== env.UPLOAD_KEY)
+        return new Response("unauthorized", { status: 401 });
+      const clean = s => (s || "anon").replace(/[^a-z0-9_.-]/gi, "").slice(0, 80);
+      const tag = clean(req.headers.get("x-magneto-player"));
+      const name = clean(req.headers.get("x-magneto-file"));
+      if (Number(req.headers.get("content-length") || 0) > 100 * 1024 * 1024)
+        return new Response("too big", { status: 413 });
+      const key = `${tag}/${name}`;
+      await env.UPLOADS.put(key, req.body);
+      return Response.json({ ok: true, key });
+    }
+    if (pathname === "/upload/manifest") {
+      // what's already stored for this player → the app skips re-sending those
+      if (!env.UPLOAD_KEY || req.headers.get("x-magneto-key") !== env.UPLOAD_KEY)
+        return new Response("unauthorized", { status: 401 });
+      const tag = (req.headers.get("x-magneto-player") || "anon").replace(/[^a-z0-9_.-]/gi, "").slice(0, 80);
+      const list = await env.UPLOADS.list({ prefix: tag + "/", limit: 1000 });
+      return Response.json({ files: list.objects.map(o => o.key.slice(tag.length + 1)) });
+    }
     return env.ASSETS.fetch(req);
   },
 };

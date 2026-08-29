@@ -34,6 +34,7 @@ async function loadSetup() {
   if (it.pointer.done) $('#pointer-result').innerHTML = `<span class=ok>Already off — nice.</span>`;
   $('#setup-done').classList.toggle('hidden', !setupState.complete);
   renderGamePick(it.games.value);
+  loadShare();
 }
 function renderBinds(b) {
   let h = `<span class=ok>Got it.</span> Sensitivity <b>${esc(b.sens ?? '?')}</b>.`;
@@ -55,6 +56,20 @@ async function action(btn, path, resultEl, onOk, busyText) {
 $('#btn-binds').onclick = () => action($('#btn-binds'), '/setup/fetch-binds', '#binds-result', renderBinds, 'Reading from Riot…');
 $('#btn-gsi').onclick = () => action($('#btn-gsi'), '/setup/install-gsi', '#gsi-result', r => $('#gsi-result').innerHTML = `<span class=ok>Installed.</span> <small>${esc(r.path)}</small>`);
 $('#btn-shortcut').onclick = () => action($('#btn-shortcut'), '/setup/install-shortcuts', '#shortcut-result', () => $('#shortcut-result').innerHTML = `<span class=ok>Added.</span> Look for <b>Magneto Tracker</b> on your Desktop.`);
+async function loadShare() {
+  const s = await api('/share/state');
+  $('#share-toggle').checked = s.enabled;
+  $('#step-share').classList.toggle('done', s.enabled);
+  $('#step-share').classList.toggle('hidden', !s.configured);
+  let h = '';
+  if (s.enabled) {
+    h = s.pending ? `${s.pending} file${s.pending > 1 ? 's' : ''} waiting to send · ${s.uploaded} sent` : `<span class=ok>Up to date</span> · ${s.uploaded} sent`;
+    if (s.last_error) h += ` · <span class=warn>couldn't reach the server (${esc(s.last_error)}), retrying in ${Math.ceil(s.in_backoff_s / 60)} min</span>`;
+  }
+  $('#share-result').innerHTML = h;
+}
+$('#share-toggle').onchange = async () => { await api('/share/enable', {enabled: $('#share-toggle').checked}); loadShare(); };
+setInterval(() => { if ($('#tab-setup').classList.contains('on')) loadShare(); }, 15000);
 $('#btn-pointer').onclick = () => action($('#btn-pointer'), '/setup/fix-pointer-precision', '#pointer-result', () => $('#pointer-result').innerHTML = `<span class=ok>Off.</span> If your mouse doesn't feel different, sign out and back in to Windows once.`);
 
 // ---------- session ----------

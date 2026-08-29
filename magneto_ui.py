@@ -49,6 +49,31 @@ source = FakeSource() if FAKE else SoftwareSource()
 
 app = FastAPI(title="Magneto Tracker", version=VERSION)
 
+from ui.share import Sharer
+sharer = Sharer(lambda: source.status().state, setup_mod.load_settings)
+
+
+def _watch_reports():
+    """Nudge the sharer when a report lands so uploads don't wait for the next tick."""
+    for ev in source.events():
+        if ev.type == "report":
+            sharer.poke()
+threading.Thread(target=_watch_reports, daemon=True).start()
+
+
+@app.get("/api/share/state")
+def api_share_state():
+    return sharer.status()
+
+
+@app.post("/api/share/enable")
+def api_share_enable(body: dict):
+    s = setup_mod.load_settings()
+    s["share"] = {**(s.get("share") or {}), "enabled": bool(body.get("enabled"))}
+    setup_mod.save_settings(s)
+    sharer.poke()
+    return sharer.status()
+
 
 # ---------- session ----------
 @app.get("/api/status")

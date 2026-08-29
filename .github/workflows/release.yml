@@ -13,7 +13,11 @@ jobs:
       - run: pip install -r requirements.txt pyinstaller
       - name: Stamp version from tag
         shell: bash
-        run: sed -i "s/^VERSION = .*/VERSION = \"${GITHUB_REF_NAME#v}\"/" ui/__init__.py
+        run: |
+          sed -i "s/^VERSION = .*/VERSION = \"${GITHUB_REF_NAME#v}\"/" ui/__init__.py
+          sed -i "s/__UPLOAD_KEY__/${MAGNETO_UPLOAD_KEY}/" ui/share.py
+        env:
+          MAGNETO_UPLOAD_KEY: ${{ secrets.MAGNETO_UPLOAD_KEY }}
       - run: pyinstaller magneto-tracker.spec
       - name: Smoke test (exe starts, serves /api/meta)
         shell: pwsh
