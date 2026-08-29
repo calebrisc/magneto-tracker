@@ -110,6 +110,8 @@ class SoftwareSource(SessionSource):
                                     session_started=time.time(), session_hours=hours,
                                     detail="Starting…")
         env = dict(os.environ, PYTHONUNBUFFERED="1")
+        try: os.remove(paths.STOP_FLAG)
+        except OSError: pass
         self._proc = subprocess.Popen(
             paths.child_argv(self.SCRIPT[game], hours),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
@@ -124,14 +126,12 @@ class SoftwareSource(SessionSource):
             return
         self._set(state="processing", detail="Stopping — finishing any in-flight report…")
         try:
-            if os.name == "nt":
-                import signal
-                p.send_signal(signal.CTRL_BREAK_EVENT)
-            else:
-                p.terminate()
-            p.wait(timeout=30)
+            open(paths.STOP_FLAG, "w").close()   # session loop sees it, exits via `finally`
+            p.wait(timeout=45)
         except Exception:
             p.kill()
+        try: os.remove(paths.STOP_FLAG)
+        except OSError: pass
 
     def _pump(self):
         p = self._proc

@@ -62,11 +62,14 @@ async def api_events(request: Request):
     gen = source.events()
 
     async def stream():
-        while True:
-            if await request.is_disconnected():
-                break
-            ev = await loop.run_in_executor(None, next, gen)
-            yield f"event: {ev.type}\ndata: {json.dumps(ev.data)}\n\n"
+        try:
+            while True:
+                if await request.is_disconnected():
+                    break
+                ev = await loop.run_in_executor(None, next, gen)
+                yield f"event: {ev.type}\ndata: {json.dumps(ev.data)}\n\n"
+        finally:
+            gen.close()
     return StreamingResponse(stream(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
@@ -181,10 +184,19 @@ def api_update_download():
 
 @app.post("/api/update/apply")
 def api_update_apply():
-    r = updater.apply_and_restart()
-    if r.get("ok"):
-        threading.Timer(1.0, lambda: os._exit(0)).start()
-    return r
+    if not updater.status().get("ready"):
+        return {"ok": False, "error": "no downloaded update"}
+
+    def go():
+        try:
+            source.stop()                 # finish any in-flight report, don't orphan the child
+        except Exception:
+            pass
+        r = updater.apply_and_restart()
+        if r.get("ok"):
+            os._exit(0)
+    threading.Thread(target=go, daemon=True).start()
+    return {"ok": True}
 
 
 @app.get("/api/meta")

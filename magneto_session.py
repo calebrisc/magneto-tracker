@@ -19,7 +19,7 @@ else:
     import Quartz
 import report_gen
 
-from paths import BASE, SESS, REPORTS
+from paths import BASE, SESS, REPORTS, STOP_FLAG
 import report_index
 RUN_HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
 
@@ -220,8 +220,8 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 print("supervisor up — waiting for CS2", flush=True)
 end = time.time() + RUN_HOURS*3600
 try:
-    while time.time() < end:
-        time.sleep(5)
+    while time.time() < end and not os.path.exists(STOP_FLAG):
+        time.sleep(2)
 finally:
     if state["cap_file"] is not None:
         capture_stop_and_report()

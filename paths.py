@@ -16,6 +16,7 @@ elif FROZEN:
 else:
     DATA = BASE
 SESS = os.path.join(DATA, "sessions")
+STOP_FLAG = os.path.join(DATA, "sessions", ".stop")   # dashboard asks the session loop to end
 REPORTS = os.path.join(DATA, "reports")
 os.makedirs(SESS, exist_ok=True)
 os.makedirs(REPORTS, exist_ok=True)

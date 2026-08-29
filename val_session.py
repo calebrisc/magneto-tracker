@@ -22,7 +22,7 @@ import base64, html, json, os, ssl, sys, time, urllib.request
 import win_input_tap
 from round_watch import input_stats
 
-from paths import BASE, SESS, REPORTS, child_argv, popen_kwargs
+from paths import BASE, SESS, REPORTS, STOP_FLAG, child_argv, popen_kwargs
 import report_index
 try:
     RUN_HOURS = float(sys.argv[1]) if len(sys.argv) > 1 else 6.0
@@ -224,7 +224,7 @@ def main():
     seen_lock = False
     cache = {}
     try:
-        while time.time() < end:
+        while time.time() < end and not os.path.exists(STOP_FLAG):
             lock = read_lockfile()
             if lock is None:
                 if state["cap_file"] is not None:
