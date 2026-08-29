@@ -20,6 +20,8 @@ from ui import VERSION
 
 SITE = os.environ.get("MAGNETO_SITE", "https://magneto-tracker.cale-briscoe.workers.dev")
 UPLOAD_KEY = os.environ.get("MAGNETO_UPLOAD_KEY") or "__UPLOAD_KEY__"   # stamped at build
+if len(UPLOAD_KEY) < 16:            # empty/short = stamping failed → behave as unconfigured
+    UPLOAD_KEY = "__UPLOAD_KEY__"
 STATE = os.path.join(paths.DATA, "share_state.json")
 SETTLE_S = 120            # don't touch files modified more recently than this
 MAX_FILE = 100 * 1024 * 1024

@@ -26,8 +26,10 @@ jobs:
           Start-Sleep 12
           try { $r = Invoke-RestMethod http://127.0.0.1:7460/api/meta }
           catch { Get-Content "$env:LOCALAPPDATA\MagnetoTracker\magneto.log" -ErrorAction SilentlyContinue; throw }
+          $s = Invoke-RestMethod http://127.0.0.1:7460/api/share/state
           Stop-Process -Id $p.Id -Force
           if (-not $r.frozen) { throw "not frozen?" }
+          if (-not $s.configured) { throw "upload key was not stamped into the build" }
           $r | ConvertTo-Json
       - uses: softprops/action-gh-release@v2
         with:
