@@ -13,10 +13,16 @@ def _vt(v):
     return tuple(int(x) for x in str(v).lstrip("v").split(".") if x.isdigit())
 
 
+def _get(url, timeout):
+    # Cloudflare blocks the default "Python-urllib" agent with a 403
+    return urllib.request.urlopen(urllib.request.Request(
+        url, headers={"User-Agent": f"MagnetoTracker/{VERSION}"}), timeout=timeout)
+
+
 def check():
     _state.update(checking=True, error=None)
     try:
-        info = json.loads(urllib.request.urlopen(SITE + "/api/latest", timeout=8).read())
+        info = json.loads(_get(SITE + "/api/latest", 8).read())
         _state["latest"] = info
         _state["available"] = bool(info.get("url")) and _vt(info["version"]) > _vt(VERSION)
     except Exception as e:
@@ -41,7 +47,7 @@ def download():
         try:
             url = _state["latest"]["url"]
             new = sys.executable + ".new"
-            with urllib.request.urlopen(url, timeout=30) as r, open(new, "wb") as f:
+            with _get(url, 30) as r, open(new, "wb") as f:
                 total = int(r.headers.get("content-length") or 0); got = 0
                 while True:
                     chunk = r.read(1 << 16)
