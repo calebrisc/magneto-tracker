@@ -19,9 +19,12 @@ import paths
 from ui import VERSION
 
 SITE = os.environ.get("MAGNETO_SITE", "https://magneto-tracker.cale-briscoe.workers.dev")
+# _UNSET is split so the build-time sed (which replaces the literal placeholder
+# on the next line) can never touch it — only the assignment gets stamped.
+_UNSET = "__UPLOAD" + "_KEY__"
 UPLOAD_KEY = os.environ.get("MAGNETO_UPLOAD_KEY") or "__UPLOAD_KEY__"   # stamped at build
 if len(UPLOAD_KEY) < 16:            # empty/short = stamping failed → behave as unconfigured
-    UPLOAD_KEY = "__UPLOAD_KEY__"
+    UPLOAD_KEY = _UNSET
 STATE = os.path.join(paths.DATA, "share_state.json")
 SETTLE_S = 120            # don't touch files modified more recently than this
 MAX_FILE = 100 * 1024 * 1024
@@ -49,7 +52,7 @@ class Sharer:
 
     # ---------- public ----------
     def enabled(self):
-        return bool((self._settings().get("share") or {}).get("enabled")) and UPLOAD_KEY != "__UPLOAD_KEY__"
+        return bool((self._settings().get("share") or {}).get("enabled")) and UPLOAD_KEY != _UNSET
 
     def player_tag(self):
         s = self._settings()
@@ -64,7 +67,7 @@ class Sharer:
 
     def status(self):
         pend = self._pending() if self.enabled() else []
-        return {"enabled": self.enabled(), "configured": UPLOAD_KEY != "__UPLOAD_KEY__",
+        return {"enabled": self.enabled(), "configured": UPLOAD_KEY != _UNSET,
                 "pending": len(pend), "uploaded": len(self._done),
                 "last_error": self.last_error, "last_ok": self.last_ok,
                 "in_backoff_s": max(0, int(self._next_try - time.time())) if self.last_error else 0}
